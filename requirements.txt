@@ -1,0 +1,10 @@
+fastapi>=0.115.0
+uvicorn[standard]>=0.32.0
+jinja2>=3.1.4
+python-multipart>=0.0.12
+sqlalchemy>=2.0.35
+pwdlib[argon2]>=0.2.1
+authlib>=1.3.2
+httpx>=0.27.2
+itsdangerous>=2.2.0
+python-dotenv>=1.0.1

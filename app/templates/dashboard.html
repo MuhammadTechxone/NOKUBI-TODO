@@ -1,0 +1,279 @@
+{% extends "base.html" %}
+
+{% block title %}{% if selected_list %}{{ selected_list.name }} — {% endif %}NOKUBI TODO{% endblock %}
+
+{% block body %}
+<div class="app-shell">
+    <header class="topbar">
+        <div class="topbar-inner">
+            <a href="/" class="brand-mark">
+                <span class="brand-icon" aria-hidden="true">✓</span>
+                <span>NOKUBI TODO</span>
+            </a>
+            <div class="topbar-user">
+                <span class="user-email" title="{{ user.email }}">{{ user.email }}</span>
+                <form method="post" action="/logout" class="inline-form">
+                    <button type="submit" class="btn btn-ghost btn-sm">Log Out</button>
+                </form>
+            </div>
+        </div>
+    </header>
+
+    <div class="workspace">
+        <aside class="sidebar" aria-label="Todo lists">
+            <div class="sidebar-header">
+                <h2>My Lists</h2>
+                <span class="pill-count">{{ lists|length }}</span>
+            </div>
+
+            <form method="post" action="/lists" class="new-list-form">
+                <input
+                    type="text"
+                    name="name"
+                    placeholder="New list name..."
+                    aria-label="New list name"
+                    maxlength="80"
+                    required
+                >
+                <button type="submit" class="btn btn-primary btn-sm">Add</button>
+            </form>
+
+            {% if lists %}
+            <nav class="list-nav">
+                {% for entry in lists %}
+                <a
+                    href="/lists/{{ entry.list.id }}"
+                    class="list-nav-item {% if selected_list and selected_list.id == entry.list.id %}active{% endif %}"
+                >
+                    <span class="list-nav-name">{{ entry.list.name }}</span>
+                    <span class="open-badge" title="{{ entry.open_count }} open item(s)">
+                        {{ entry.open_count }}
+                    </span>
+                </a>
+                {% endfor %}
+            </nav>
+            {% else %}
+            <p class="sidebar-empty">No lists yet. Create one above to get started.</p>
+            {% endif %}
+        </aside>
+
+        <main class="main-panel">
+            {% if error %}
+            <div class="alert alert-error" role="alert">
+                <span>{{ error }}</span>
+            </div>
+            {% endif %}
+
+            {% if selected_list %}
+            {% set total_items = open_items_count + done_items_count %}
+            {% set pct_done = ((done_items_count * 100) // total_items) if total_items > 0 else 0 %}
+            <section class="list-header-card">
+                <div class="list-title-row" id="list-title-display">
+                    <div class="list-title-info">
+                        <h1>{{ selected_list.name }}</h1>
+                        <p class="list-meta">
+                            {{ open_items_count }} open · {{ done_items_count }} completed
+                        </p>
+                    </div>
+                    <div class="list-actions">
+                        <button
+                            type="button"
+                            class="btn btn-secondary btn-sm"
+                            onclick="toggleRenameForm(true)"
+                        >
+                            Rename
+                        </button>
+                        <form
+                            method="post"
+                            action="/lists/{{ selected_list.id }}/delete"
+                            class="inline-form"
+                            onsubmit="return confirm('Delete \'{{ selected_list.name | e }}\' and all of its tasks?');"
+                        >
+                            <button type="submit" class="btn btn-danger-outline btn-sm">Delete</button>
+                        </form>
+                    </div>
+                </div>
+
+                {% if total_items > 0 %}
+                <div class="progress-wrap" aria-label="{{ pct_done }}% completed">
+                    <div class="progress-track">
+                        <div class="progress-fill" style="width: {{ pct_done }}%;"></div>
+                    </div>
+                    <span class="progress-label">{{ pct_done }}%</span>
+                </div>
+                {% endif %}
+
+                <form
+                    method="post"
+                    action="/lists/{{ selected_list.id }}/rename"
+                    id="list-rename-form"
+                    class="rename-form hidden"
+                >
+                    <input
+                        type="text"
+                        name="name"
+                        value="{{ selected_list.name }}"
+                        aria-label="Rename list"
+                        maxlength="80"
+                        required
+                    >
+                    <div class="rename-form-actions">
+                        <button type="submit" class="btn btn-primary btn-sm">Save</button>
+                        <button
+                            type="button"
+                            class="btn btn-ghost btn-sm"
+                            onclick="toggleRenameForm(false)"
+                        >
+                            Cancel
+                        </button>
+                    </div>
+                </form>
+            </section>
+
+            <section class="add-item-card">
+                <form method="post" action="/lists/{{ selected_list.id }}/items" class="add-item-form">
+                    <input
+                        type="text"
+                        name="text"
+                        placeholder="Add a new task..."
+                        aria-label="New task"
+                        maxlength="300"
+                        required
+                    >
+                    <button type="submit" class="btn btn-primary">Add Task</button>
+                </form>
+            </section>
+
+            <section class="items-section">
+                {% if items %}
+                <ul class="todo-items">
+                    {% for item in items %}
+                    <li class="todo-item {% if item.is_done %}done{% endif %}" id="item-{{ item.id }}">
+                        <div class="item-view" id="item-view-{{ item.id }}">
+                            <form method="post" action="/items/{{ item.id }}/toggle" class="toggle-form">
+                                <button
+                                    type="submit"
+                                    class="checkbox-btn {% if item.is_done %}checked{% endif %}"
+                                    aria-label="{% if item.is_done %}Mark as open{% else %}Mark as done{% endif %}"
+                                    title="{% if item.is_done %}Mark as open{% else %}Mark as done{% endif %}"
+                                >
+                                    {% if item.is_done %}
+                                    <svg viewBox="0 0 16 16" aria-hidden="true">
+                                        <path fill="currentColor" d="M13.78 4.22a.75.75 0 0 1 0 1.06l-7.25 7.25a.75.75 0 0 1-1.06 0L2.22 9.28a.75.75 0 1 1 1.06-1.06L6 10.94l6.72-6.72a.75.75 0 0 1 1.06 0Z"/>
+                                    </svg>
+                                    {% endif %}
+                                </button>
+                            </form>
+
+                            <span class="item-text {% if item.is_done %}is-done{% endif %}">
+                                {{ item.text }}
+                            </span>
+
+                            <div class="item-actions">
+                                <button
+                                    type="button"
+                                    class="btn btn-ghost btn-xs"
+                                    onclick="toggleEditItem({{ item.id }}, true)"
+                                >
+                                    Edit
+                                </button>
+                                <form method="post" action="/items/{{ item.id }}/delete" class="inline-form">
+                                    <button type="submit" class="btn btn-ghost-danger btn-xs">Delete</button>
+                                </form>
+                            </div>
+                        </div>
+
+                        <form
+                            method="post"
+                            action="/items/{{ item.id }}/edit"
+                            class="item-edit-form hidden"
+                            id="item-edit-{{ item.id }}"
+                        >
+                            <input
+                                type="text"
+                                name="text"
+                                value="{{ item.text }}"
+                                aria-label="Edit task"
+                                maxlength="300"
+                                required
+                            >
+                            <div class="item-edit-actions">
+                                <button type="submit" class="btn btn-primary btn-xs">Save</button>
+                                <button
+                                    type="button"
+                                    class="btn btn-ghost btn-xs"
+                                    onclick="toggleEditItem({{ item.id }}, false)"
+                                >
+                                    Cancel
+                                </button>
+                            </div>
+                        </form>
+                    </li>
+                    {% endfor %}
+                </ul>
+                {% else %}
+                <div class="empty-state">
+                    <div class="empty-icon">✓</div>
+                    <h3>No tasks in "{{ selected_list.name }}" yet</h3>
+                    <p>Type a task above and press <strong>Add Task</strong> to start checking things off.</p>
+                </div>
+                {% endif %}
+            </section>
+            {% else %}
+            <section class="empty-state empty-state-hero">
+                <img
+                    src="/static/images/workspace-illustration.jpg"
+                    alt="Workspace illustration"
+                    class="empty-illustration"
+                >
+                <h2>Create your first list</h2>
+                <p>Group your tasks into lists like <em>Work</em>, <em>Groceries</em>, or <em>Weekend</em>.</p>
+                <form method="post" action="/lists" class="empty-create-form">
+                    <input
+                        type="text"
+                        name="name"
+                        placeholder="e.g. Today's Priorities"
+                        aria-label="First list name"
+                        maxlength="80"
+                        required
+                    >
+                    <button type="submit" class="btn btn-primary">Create List</button>
+                </form>
+            </section>
+            {% endif %}
+        </main>
+    </div>
+</div>
+
+<script>
+function toggleRenameForm(show) {
+    const display = document.getElementById("list-title-display");
+    const form = document.getElementById("list-rename-form");
+    if (!display || !form) return;
+    display.classList.toggle("hidden", show);
+    form.classList.toggle("hidden", !show);
+    if (show) {
+        const input = form.querySelector("input[name='name']");
+        if (input) {
+            input.focus();
+            input.select();
+        }
+    }
+}
+
+function toggleEditItem(itemId, show) {
+    const view = document.getElementById("item-view-" + itemId);
+    const form = document.getElementById("item-edit-" + itemId);
+    if (!view || !form) return;
+    view.classList.toggle("hidden", show);
+    form.classList.toggle("hidden", !show);
+    if (show) {
+        const input = form.querySelector("input[name='text']");
+        if (input) {
+            input.focus();
+            input.select();
+        }
+    }
+}
+</script>
+{% endblock %}

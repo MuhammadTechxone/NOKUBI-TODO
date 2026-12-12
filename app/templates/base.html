@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}NOKUBI TODO{% endblock %}</title>
+    <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+    {% block body %}{% endblock %}
+    <script>
+    function togglePasswordVisibility(inputId, btn) {
+        const input = document.getElementById(inputId);
+        if (!input || !btn) return;
+        const showPlain = input.type === "password";
+        input.type = showPlain ? "text" : "password";
+        btn.setAttribute("aria-pressed", String(showPlain));
+        btn.setAttribute("aria-label", showPlain ? "Hide password" : "Show password");
+        btn.setAttribute("title", showPlain ? "Hide password" : "Show password");
+        const eye = btn.querySelector(".icon-eye");
+        const eyeOff = btn.querySelector(".icon-eye-off");
+        if (eye && eyeOff) {
+            eye.classList.toggle("hidden", showPlain);
+            eyeOff.classList.toggle("hidden", !showPlain);
+        }
+        input.focus({ preventScroll: true });
+    }
+    </script>
+</body>
+</html>

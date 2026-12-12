@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+
+{% block title %}Log In — NOKUBI TODO{% endblock %}
+
+{% block body %}
+<main class="auth-page">
+    <div class="auth-shell">
+        <section class="auth-showcase" aria-hidden="true">
+            <div class="showcase-top">
+                <span class="showcase-badge">Focused Productivity</span>
+                <h2>Clarity for every day, without the clutter.</h2>
+                <p>Organize projects into clean lists, track open tasks at a glance, and stay in sync anywhere.</p>
+            </div>
+            <div class="showcase-media">
+                <img src="/static/images/workspace-illustration.jpg" alt="NOKUBI TODO workspace illustration">
+            </div>
+            <ul class="showcase-points">
+                <li><span class="point-dot"></span>Instant open-task counts per list</li>
+                <li><span class="point-dot"></span>Private, per-account workspace security</li>
+                <li><span class="point-dot"></span>Fast email or Google Sign-In</li>
+            </ul>
+        </section>
+
+        <section class="auth-card">
+            <div class="auth-header">
+                <a href="/" class="brand-mark">
+                    <span class="brand-icon" aria-hidden="true">✓</span>
+                    <span>NOKUBI TODO</span>
+                </a>
+                <h1>Welcome back</h1>
+                <p class="auth-subtitle">Sign in to manage your lists and daily tasks.</p>
+            </div>
+
+            {% if error %}
+            <div class="alert alert-error" role="alert">
+                <span>{{ error }}</span>
+            </div>
+            {% endif %}
+
+            <form method="post" action="/login" class="auth-form">
+                <div class="form-group">
+                    <label for="email">Email address</label>
+                    <input
+                        id="email"
+                        name="email"
+                        type="email"
+                        value="{{ email }}"
+                        placeholder="you@example.com"
+                        autocomplete="email"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <div class="password-field">
+                        <input
+                            id="password"
+                            name="password"
+                            type="password"
+                            placeholder="Enter your password"
+                            autocomplete="current-password"
+                            required
+                        >
+                        <button
+                            type="button"
+                            class="password-toggle"
+                            aria-label="Show password"
+                            aria-pressed="false"
+                            title="Show password"
+                            onclick="togglePasswordVisibility('password', this)"
+                        >
+                            <svg class="icon-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                                <circle cx="12" cy="12" r="3"/>
+                            </svg>
+                            <svg class="icon-eye-off hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/>
+                                <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/>
+                                <path d="M14.12 14.12a3 3 0 1 1-4.24-4.24"/>
+                                <line x1="1" y1="1" x2="23" y2="23"/>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-full">Log In</button>
+            </form>
+
+            <div class="auth-divider">
+                <span>or</span>
+            </div>
+
+            <a href="/login/google" class="btn btn-google btn-full">
+                <svg class="google-icon" viewBox="0 0 24 24" aria-hidden="true">
+                    <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"/>
+                    <path fill="#34A853" d="M12 24c3.3 0 6.08-1.09 8.1-2.96l-3.88-3.05c-1.08.73-2.46 1.16-4.22 1.16-3.24 0-5.99-2.19-6.97-5.13H1.02v3.14C3.03 21.15 7.21 24 12 24Z"/>
+                    <path fill="#FBBC05" d="M5.03 14.02A7.18 7.18 0 0 1 4.65 12c0-.7.13-1.38.38-2.02V6.84H1.02A11.98 11.98 0 0 0 0 12c0 1.94.46 3.77 1.02 5.16l4.01-3.14Z"/>
+                    <path fill="#EA4335" d="M12 4.75c1.8 0 3.41.62 4.68 1.84l3.51-3.51C18.07 1.19 15.3 0 12 0 7.21 0 3.03 2.85 1.02 6.84l4.01 3.14C6.01 6.94 8.76 4.75 12 4.75Z"/>
+                </svg>
+                Continue with Google
+            </a>
+
+            <p class="auth-footer">
+                Don't have an account? <a href="/signup">Create one</a>
+            </p>
+        </section>
+    </div>
+</main>
+{% endblock %}
