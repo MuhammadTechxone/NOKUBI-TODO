@@ -6,10 +6,10 @@ A clean, responsive, multi-user To-Do List web application built with **FastAPI*
 
 ## Live Demo & Judge Credentials
 
-- **Live URL:** `https://your-app-url.onrender.com` *(replace with deployed URL)*
+- **Live URL:** `https://your-app-url.onrender.com` *(not yet deployed)*
 - **Judge Test Account:**
-  - **Email:** `judge@example.com` *(replace with seeded/test account)*
-  - **Password:** `changeme123` *(replace with test password)*
+  - **Email:** `judge@example.com` 
+  - **Password:** `changeme123` 
 
 ---
 
