@@ -7,9 +7,6 @@ A clean, responsive, multi-user To-Do List web application built with **FastAPI*
 ## Live Demo & Judge Credentials
 
 - **Live URL:** https://nokubi-todo.onrender.com
-- **Judge Test Account:**
-  - **Email:** testtodo@gmail.com 
-  - **Password:** 123456 
 
 ---
 
