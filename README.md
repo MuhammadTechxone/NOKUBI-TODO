@@ -6,10 +6,10 @@ A clean, responsive, multi-user To-Do List web application built with **FastAPI*
 
 ## Live Demo & Judge Credentials
 
-- **Live URL:** `https://your-app-url.onrender.com` *(not yet deployed)*
+- **Live URL:** https://nokubi-todo.onrender.com
 - **Judge Test Account:**
-  - **Email:** `judge@example.com` 
-  - **Password:** `changeme123` 
+  - **Email:** testtodo@gmail.com 
+  - **Password:** 123456 
 
 ---
 
@@ -17,7 +17,7 @@ A clean, responsive, multi-user To-Do List web application built with **FastAPI*
 
 - **Authentication & Security**
   - Email & password sign-up/login using Argon2 password hashing (`pwdlib[argon2]`).
-  - Google OpenID Connect Sign-In (`authlib` + `httpx`), with graceful handling when OAuth credentials are not configured.
+  - Google OpenID Connect Sign-In (`authlib` + `httpx`).
   - Signed HTTP-only session cookies via Starlette `SessionMiddleware` (`same_site="lax"`, 7-day `max_age`, `https_only=True` in production).
   - Protected dashboard and `/lists/*` routes that immediately redirect unauthenticated visitors to `/login`.
 - **Lists & Tasks**
@@ -69,8 +69,7 @@ A clean, responsive, multi-user To-Do List web application built with **FastAPI*
    - `ENVIRONMENT=development`
    - `SECRET_KEY=<generate-a-long-random-string>`
    - `DATABASE_URL=sqlite:///./todo.db`
-   - `GOOGLE_CLIENT_ID=` *(optional locally)*
-   - `GOOGLE_CLIENT_SECRET=` *(optional locally)*
+     
 
 4. **Run the development server**
 
@@ -82,20 +81,4 @@ A clean, responsive, multi-user To-Do List web application built with **FastAPI*
 
 ---
 
-## Deployment Guide (Render / Railway)
 
-1. **Create a PostgreSQL database** on Render or Railway and copy its connection string to `DATABASE_URL` (`app/config.py` automatically normalizes `postgres://` to `postgresql://`).
-2. **Set production environment variables:**
-   - `ENVIRONMENT=production`
-   - `SECRET_KEY=<strong-random-32+-char-secret>`
-   - `DATABASE_URL=<your-postgres-url>`
-   - `GOOGLE_CLIENT_ID=<your-google-client-id>` *(optional)*
-   - `GOOGLE_CLIENT_SECRET=<your-google-client-secret>` *(optional)*
-3. **Start command:**
-
-   ```bash
-   uvicorn app.main:app --host 0.0.0.0 --port $PORT --proxy-headers --forwarded-allow-ips="*"
-   ```
-
-4. **Google OAuth Redirect URI (if using Google Sign-In):**
-   Add `https://<your-domain>/auth/google` to **Authorized redirect URIs** in your Google Cloud Console OAuth 2.0 Client settings.
